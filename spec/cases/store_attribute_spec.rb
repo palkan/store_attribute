@@ -297,6 +297,32 @@ describe StoreAttribute do
       expect(loaded.changed).to be_empty
     end
 
+    it "doesn't share a mutable default between records", :aggregate_failures do
+      klass = Class.new(User) do
+        store_attribute :extra, :colors, :json, default: ["red"]
+      end
+
+      first, second = Array.new(2) { User.create! }
+      RawUser.where(id: [first.id, second.id]).update_all(extra: {})
+
+      loaded = klass.find(first.id)
+      loaded.colors << "green"
+      expect(loaded).to be_changed
+      loaded.save!
+
+      expect(klass.find(first.id).colors).to eq(%w[red green])
+      expect(klass.find(second.id).colors).to eq(%w[red])
+    end
+
+    it "doesn't share a mutable default between assigned stores" do
+      klass = Class.new(User) do
+        store_attribute :extra, :colors, ActiveRecord::Type::Value.new, default: ["red"]
+      end
+
+      klass.new(extra: {}).colors << "green"
+      expect(klass.new(extra: {}).colors).to eq(%w[red])
+    end
+
     it "returns defaults when the store is explicitly set to nil" do
       klass = Class.new(User) do
         store_attribute :extra, :plan, :string, default: "free"
