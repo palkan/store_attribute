@@ -2,6 +2,8 @@
 
 ## master
 
+- Fix the name of the predicate method of a boolean with `prefix: true` or `suffix: true` (e.g., `settings_active?`). ([@vikashagarwal](https://github.com/vikashagarwal))
+
 ## 2.3.1 (2026-12-28)
 
 - Don't share a mutable default (array, hash) between records whose store doesn't have the key. ([@vikashagarwal](https://github.com/vikashagarwal))
