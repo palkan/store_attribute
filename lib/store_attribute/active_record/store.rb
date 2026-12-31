@@ -123,7 +123,7 @@ module ActiveRecord
       # For more examples on using types, see documentation for ActiveRecord::Attributes.
       def store_attribute(store_name, name, type = :value, prefix: nil, suffix: nil, **options)
         _orig_store_accessor_without_types(store_name, name.to_s, prefix: prefix, suffix: suffix)
-        _define_predicate_method(name, prefix: prefix, suffix: suffix) if type == :boolean
+        _define_predicate_method(store_name, name, prefix: prefix, suffix: suffix) if type == :boolean
 
         _define_store_attribute(store_name) if !_local_typed_stored_attributes? ||
           _local_typed_stored_attributes[store_name][:types].empty? ||
@@ -244,13 +244,13 @@ module ActiveRecord
         end
       end
 
-      def _define_predicate_method(name, prefix: nil, suffix: nil)
+      def _define_predicate_method(store_name, name, prefix: nil, suffix: nil)
         accessor_prefix =
           case prefix
           when String, Symbol
             "#{prefix}_"
           when TrueClass
-            "#{name}_"
+            "#{store_name}_"
           else
             ""
           end
@@ -259,7 +259,7 @@ module ActiveRecord
           when String, Symbol
             "_#{suffix}"
           when TrueClass
-            "_#{name}"
+            "_#{store_name}"
           else
             ""
           end

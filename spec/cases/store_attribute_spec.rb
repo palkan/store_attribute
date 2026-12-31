@@ -399,6 +399,18 @@ describe StoreAttribute do
       expect(jamie.saved_change_to_details_age_years).to eq([nil, 30])
     end
 
+    it "should use the store name in predicate methods for prefix: true and suffix: true" do
+      klass = Class.new(User) do
+        store_attribute :extra, :admin, :boolean, prefix: true
+        store_attribute :extra, :banned, :boolean, suffix: true
+      end
+
+      user = klass.new(extra_admin: "1", banned_extra: "0")
+
+      expect(user.extra_admin?).to eql(true)
+      expect(user.banned_extra?).to eql(false)
+    end
+
     it "should preserve prefix/suffix for store_accessor without types" do
       jamie = User.create!(jparams: {version: "x"})
 
